@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (29 Nov 2026)
+
+- composer.json requires `illuminate/console` and `illuminate/filesystem`, which the package uses (Laravel apps already had them through `laravel/framework`; a bare `composer require` didn't). A test now checks every Illuminate component used in `src/` is required.
+
 ## 0.2.0 (29 Nov 2026)
 
 - Artisan commands for the SQLiteHub platform API (`SQLITEHUB_API_KEY`): `sqlitehub:databases`, `sqlitehub:create`, `sqlitehub:token` (`--write-env` writes `SQLITEHUB_URL`/`SQLITEHUB_TOKEN` into `.env`), `sqlitehub:export`, `sqlitehub:restore` (a copy at a point in time) and `sqlitehub:delete`.
