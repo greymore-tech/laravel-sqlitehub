@@ -38,7 +38,10 @@ jobs:
 
       - name: Install dependencies for Laravel ${{ matrix.laravel }}
         run: |
-          composer require --no-update --dev "illuminate/database:${{ matrix.laravel }}" "illuminate/http:${{ matrix.laravel }}" "illuminate/support:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}"
+          # Pin every illuminate/* package composer.json requires to this Laravel version, keeping them in "require"
+          # (tests/Unit/DeclaredDependenciesTest checks they're there; --dev would move them to require-dev)
+          composer require --no-update $(jq -r '.require | keys[] | select(startswith("illuminate/"))' composer.json | sed 's/$/:${{ matrix.laravel }}/')
+          composer require --no-update --dev "orchestra/testbench:${{ matrix.testbench }}"
           composer update --no-interaction --no-progress --prefer-dist --with-all-dependencies
 
       - name: Start sqld

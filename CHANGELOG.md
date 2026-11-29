@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 (29 Nov 2026)
+
+- CI only: the test matrix pins every `illuminate/*` package the driver requires (and keeps them in `require`). 0.2.1 and 0.2.2 showed failing checks on GitHub because CI moved them to `require-dev`, which the new dependency test rightly flagged; the published code was not affected. No code changes.
+
 ## 0.2.2 (29 Nov 2026)
 
 - Docs only: how versions, updates, support and security reports work (README, "Releases and support"). No code changes.
