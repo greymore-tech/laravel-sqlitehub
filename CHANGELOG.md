@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (29 Nov 2026)
+
+- Docs only: how versions, updates, support and security reports work (README, "Releases and support"). No code changes.
+
 ## 0.2.1 (29 Nov 2026)
 
 - composer.json requires `illuminate/console` and `illuminate/filesystem`, which the package uses (Laravel apps already had them through `laravel/framework`; a bare `composer require` didn't). A test now checks every Illuminate component used in `src/` is required.

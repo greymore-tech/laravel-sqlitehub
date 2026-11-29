@@ -169,3 +169,11 @@ CI (`laravel-driver` job) requires every test to run and 100% line coverage of `
 ```sh
 php -d extension=pcov.so vendor/bin/phpunit --coverage-clover=coverage.xml && php tests/coverage-check.php coverage.xml
 ```
+
+## Releases and support
+
+- Versions follow [semantic versioning](https://semver.org); while below 1.0, a minor version (`0.2` → `0.3`) may need a small change in your app, always described in [CHANGELOG.md](CHANGELOG.md). Patch versions (`0.2.1` → `0.2.2`) never do. Pin with `^0.2` and read the changelog before moving to the next minor.
+- Update with `composer update greymore/laravel-sqlitehub`.
+- This repository is a read-only mirror: the driver is developed (with its tests, 100% line coverage of `src/`) in the SQLiteHub monorepo and published from there, so pull requests here can't be merged directly. Report bugs and ideas as [issues](https://github.com/greymore-tech/laravel-sqlitehub/issues), or email sales@greymore.tech.
+- Security problems: email info@greymore.tech rather than opening a public issue.
+
