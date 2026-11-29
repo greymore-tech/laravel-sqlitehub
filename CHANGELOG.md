@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (29 Nov 2026)
+
+- Artisan commands for the SQLiteHub platform API (`SQLITEHUB_API_KEY`): `sqlitehub:databases`, `sqlitehub:create`, `sqlitehub:token` (`--write-env` writes `SQLITEHUB_URL`/`SQLITEHUB_TOKEN` into `.env`), `sqlitehub:export`, `sqlitehub:restore` (a copy at a point in time) and `sqlitehub:delete`.
+- `SQLiteHub\Laravel\Platform\Platform`: the same calls from app code (e.g. a database per tenant at sign-up); errors as `PlatformException` with the API's code and docs link.
+- Published on Packagist: `composer require greymore/laravel-sqlitehub`.
+
 ## 0.1.2 (27 Nov 2026)
 
 - Docs: install from the GitHub repository (the driver isn't published on Packagist).

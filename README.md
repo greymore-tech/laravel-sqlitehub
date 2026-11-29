@@ -8,17 +8,11 @@ Requirements: PHP 8.2+ with `ext-pdo` (on by default; no PDO *driver* is needed)
 
 ## Install
 
-The driver is published on GitHub only ([greymore-tech/laravel-sqlitehub](https://github.com/greymore-tech/laravel-sqlitehub)), not on Packagist. Add the repository to your app's `composer.json`, then require it:
-
-```json
-"repositories": [{ "type": "vcs", "url": "https://github.com/greymore-tech/laravel-sqlitehub" }]
-```
-
 ```sh
-composer require greymore/laravel-sqlitehub:^0.1
+composer require greymore/laravel-sqlitehub
 ```
 
-Composer installs tagged releases from the repository. The service provider (`SQLiteHub\Laravel\SQLiteHubServiceProvider`) is auto-discovered. Requires PHP 8.2+ (8.3+ with Laravel 13), Laravel 12 or 13, and the `pdo` and `json` extensions; no SQLite extension, FFI or native libSQL library is needed, so it runs on Cloud Run, Lambda and shared hosting.
+The service provider (`SQLiteHub\Laravel\SQLiteHubServiceProvider`) is auto-discovered. Requires PHP 8.2+ (8.3+ with Laravel 13), Laravel 12 or 13, and the `pdo` and `json` extensions; no SQLite extension, FFI or native libSQL library is needed, so it runs on Cloud Run, Lambda and shared hosting.
 
 ## Configure
 
@@ -105,6 +99,35 @@ Errors from the SQLiteHub edge keep their code, e.g. `TOKEN_EXPIRED: … (HTTP 4
 ### Retries
 
 A read (`SELECT`, `EXPLAIN`, `VALUES`) outside a transaction is retried once if the HTTP connection fails (DNS, connect, reset, timeout). Writes and anything inside a transaction are **never** retried, by the driver or by Laravel's lost-connection handling (which this driver turns off), because a write whose answer was lost may already have been applied.
+
+## Manage databases from artisan (and your app)
+
+Set an API key from the SQLiteHub console (*Settings → API keys*) in `.env`; it manages databases and tokens, so keep it out of git:
+
+```sh
+SQLITEHUB_API_KEY=sqh_…
+```
+
+| Command | What it does |
+|---|---|
+| `php artisan sqlitehub:databases` | List your databases (name, region, status, size, URL) |
+| `php artisan sqlitehub:create orders --region=mumbai` | Create a database (region defaults to your organization's) |
+| `php artisan sqlitehub:token orders --write-env` | Issue a read-write token and write `SQLITEHUB_URL` and `SQLITEHUB_TOKEN` into `.env`. Without `--write-env` it prints them once. `--read-only`, `--days=90`, `--name=pos-12` |
+| `php artisan sqlitehub:export orders` | Download the database as an `.sql` file (default `storage/app/sqlitehub/`; `--path=`) |
+| `php artisan sqlitehub:restore orders orders-before-import --at=2026-11-29T09:00:00Z` | Restore a copy as it was at that moment (within your plan's restore window; the original is untouched) |
+| `php artisan sqlitehub:delete orders` | Delete (asks you to type the name; `--force` for scripts). Restorable from the console for 7 days |
+
+Errors show the API's message and a link to its explanation. The same calls are available in code through `SQLiteHub\Laravel\Platform\Platform`, e.g. a database per tenant at sign-up:
+
+```php
+use SQLiteHub\Laravel\Platform\Platform;
+
+$platform = app(Platform::class);
+$db = $platform->createDatabase("tenant-{$team->id}");             // ['name' => …, 'url' => 'libsql://…', …]
+$token = $platform->createToken($db['name'], 'app')['token'];      // shown once: store it (encrypted)
+```
+
+Its methods: `databases()`, `database($name)`, `createDatabase($name, $region = null)`, `deleteDatabase($name)`, `createToken($database, $name, $readOnly = false, $days = null)`, `restoreCopy($database, $copy, $at = null)`, `export($database, $path)`. Errors throw `SQLiteHub\Laravel\Platform\PlatformException` with `errorCode`, `status` and `docs`. `php artisan vendor:publish --tag=sqlitehub-config` publishes `config/sqlitehub.php` (`api_key`, `api_url`).
 
 ## Performance
 
