@@ -18,7 +18,7 @@ use Illuminate\Http\Client\Response;
  */
 class Platform
 {
-    public function __construct(private readonly Factory $http, private readonly string $url, private readonly ?string $key) {}
+    public function __construct(private readonly Factory $http, private readonly string $url, #[\SensitiveParameter] private readonly ?string $key) {}
 
     /** @return list<array<string, mixed>> */
     public function databases(): array
@@ -64,6 +64,7 @@ class Platform
         $response = $this->call(fn (PendingRequest $r) => $r->withOptions(['stream' => true])->get('databases/'.rawurlencode($database).'/export'));
         $body = $response->toPsrResponse()->getBody();
         $out = fopen($path, 'wb');
+        chmod($path, 0600); // a whole database: its owner only (SEC-16)
         $bytes = 0;
         while (! $body->eof()) {
             $bytes += (int) fwrite($out, $body->read(1 << 20));

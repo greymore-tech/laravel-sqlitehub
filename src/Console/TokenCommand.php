@@ -33,7 +33,13 @@ class TokenCommand extends PlatformCommand
         $token = $platform->createToken($database, (string) $this->option('name'), (bool) $this->option('read-only'), $days === null ? null : (int) $days);
 
         if ($this->option('write-env')) {
-            $this->writeEnv($env, ['SQLITEHUB_URL' => $token['url'], 'SQLITEHUB_TOKEN' => $token['token']]);
+            $values = ['SQLITEHUB_URL' => (string) $token['url'], 'SQLITEHUB_TOKEN' => (string) $token['token']];
+            if (preg_match('/[\r\n]/', implode('', $values))) {
+                $this->error("SQLiteHub returned a value with a line break; .env wasn't changed.");
+
+                return self::FAILURE;
+            }
+            $this->writeEnv($env, $values);
             $this->info('Wrote SQLITEHUB_URL and SQLITEHUB_TOKEN to .env.');
 
             return self::SUCCESS;
@@ -52,7 +58,8 @@ class TokenCommand extends PlatformCommand
         foreach ($values as $key => $value) {
             $line = "{$key}={$value}";
             $pattern = '/^'.preg_quote($key, '/').'=.*$/m';
-            $content = preg_match($pattern, $content) ? (string) preg_replace($pattern, $line, $content) : $content.$line."\n";
+            // A callback, so '$1' or '\\' in a value is written as is, not read as a backreference (SEC-16)
+            $content = preg_match($pattern, $content) ? (string) preg_replace_callback($pattern, fn () => $line, $content) : $content.$line."\n";
         }
         file_put_contents($path, $content);
     }

@@ -168,6 +168,23 @@ class PlatformCommandsTest extends Orchestra
         Http::assertSent(fn (Request $r) => $r->data() === ['name' => 'laravel', 'access' => 'read-write']);
     }
 
+    /** SEC-16 (29 Nov 2026): values are written literally; one that could add or change a line is refused. */
+    public function test_write_env_writes_values_literally_and_refuses_line_breaks(): void
+    {
+        $this->app->useEnvironmentPath($this->dir);
+        file_put_contents($this->dir.'/.env', "SQLITEHUB_TOKEN=old\n");
+        Http::fake([self::API.'/databases/orders/tokens' => Http::response(['id' => 8, 'name' => 'laravel', 'access' => 'read-write', 'token' => 'a$1b\\2', 'url' => 'libsql://orders--acme.mumbai.db.sqlitehub.in'], 201)]);
+
+        $this->artisan('sqlitehub:token', ['database' => 'orders', '--write-env' => true])->assertSuccessful();
+        $this->assertSame("SQLITEHUB_TOKEN=a\$1b\\2\nSQLITEHUB_URL=libsql://orders--acme.mumbai.db.sqlitehub.in\n", file_get_contents($this->dir.'/.env'));
+
+        Http::fake([self::API.'/databases/stock/tokens' => Http::response(['id' => 9, 'name' => 'laravel', 'access' => 'read-write', 'token' => "x\nAPP_DEBUG=true", 'url' => 'libsql://stock--acme.mumbai.db.sqlitehub.in'], 201)]);
+        $this->artisan('sqlitehub:token', ['database' => 'stock', '--write-env' => true])
+            ->expectsOutput("SQLiteHub returned a value with a line break; .env wasn't changed.")
+            ->assertFailed();
+        $this->assertStringNotContainsString('APP_DEBUG', (string) file_get_contents($this->dir.'/.env'));
+    }
+
     public function test_token_with_env_needs_a_dot_env_file(): void
     {
         $this->app->useEnvironmentPath($this->dir);
@@ -198,6 +215,8 @@ class PlatformCommandsTest extends Orchestra
             ->assertSuccessful();
 
         $this->assertSame("CREATE TABLE orders(id);\nINSERT INTO orders VALUES(1);\n", file_get_contents($this->dir.'/orders.sql'));
+        // A whole database: readable by its owner only (SEC-16)
+        $this->assertSame('0600', substr(sprintf('%o', fileperms($this->dir.'/orders.sql')), -4));
     }
 
     public function test_export_defaults_to_storage_and_leaves_no_file_on_failure(): void

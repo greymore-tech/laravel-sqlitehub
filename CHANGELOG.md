@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4 (29 Nov 2026)
+
+- `sqlitehub:token --write-env` writes values exactly as returned (a `$1` or `\` in a value is no longer treated as a pattern reference) and refuses a value containing a line break instead of adding a line to `.env`.
+- `sqlitehub:export` creates the `.sql` file readable by its owner only (0600): it holds the whole database.
+- The API key is marked as a sensitive parameter, so it's hidden in stack traces.
+
 ## 0.2.3 (29 Nov 2026)
 
 - CI only: the test matrix pins every `illuminate/*` package the driver requires (and keeps them in `require`). 0.2.1 and 0.2.2 showed failing checks on GitHub because CI moved them to `require-dev`, which the new dependency test rightly flagged; the published code was not affected. No code changes.
