@@ -23,7 +23,7 @@ class HranaClient
     /** One Guzzle handler for all requests, so curl keeps the HTTPS connection alive between statements. */
     private mixed $handler = null;
 
-    /** @param  Closure(): Factory  $http  resolved per request, so Http::fake() applies */
+    /** @param  Closure(): Factory  $http  the driver's own client (SQLiteHubServiceProvider::HTTP), resolved per request so tests can fake it */
     public function __construct(
         private readonly Closure $http,
         string $url,

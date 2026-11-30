@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 (30 Nov 2026)
+
+- Queries go through the driver's own HTTP client (`SQLiteHubServiceProvider::HTTP`) instead of the app's. An app's `Http::fake()` or `Http::preventStrayRequests()` in its tests no longer intercepts its database traffic, and tools that record the app's outgoing requests (Telescope, Pulse, `Http::globalMiddleware`) no longer log every query. The platform API client (`Platform`, artisan commands) still uses the app's client, so apps can keep faking it. Found running StakCMS's test suite on libSQL server.
+
 ## 0.3.1 (30 Nov 2026)
 
 - Package description and keywords mention vector search, so it shows up in Packagist searches for it. No code changes.

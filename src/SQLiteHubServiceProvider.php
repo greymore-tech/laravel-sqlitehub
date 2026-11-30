@@ -18,6 +18,13 @@ class SQLiteHubServiceProvider extends ServiceProvider
 {
     public const DRIVERS = ['sqlitehub', 'libsql'];
 
+    /**
+     * The HTTP client queries go through: the driver's own, built without the app's event dispatcher, so an app's
+     * Http::fake() or preventStrayRequests() can't swallow its database traffic and tools that record the app's
+     * outgoing requests (Telescope, Pulse) don't log every query. The platform API (Platform) uses the app's client.
+     */
+    public const HTTP = 'sqlitehub.http';
+
     public const COMMANDS = [
         Console\DatabasesCommand::class, Console\CreateCommand::class, Console\TokenCommand::class,
         Console\ExportCommand::class, Console\RestoreCommand::class, Console\DeleteCommand::class,
@@ -26,6 +33,7 @@ class SQLiteHubServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/sqlitehub.php', 'sqlitehub');
+        $this->app->singletonIf(self::HTTP, fn () => new Factory);
         $this->app->bind(Platform::class, fn ($app) => new Platform(
             $app->make(Factory::class), rtrim((string) config('sqlitehub.api_url'), '/'), config('sqlitehub.api_key'),
         ));
@@ -35,7 +43,7 @@ class SQLiteHubServiceProvider extends ServiceProvider
         $this->callAfterResolving('db', function (DatabaseManager $db) {
             foreach (self::DRIVERS as $driver) {
                 $db->extend($driver, fn (array $config, string $name) => SQLiteHubConnection::fromConfig(
-                    $config, $name, fn () => $this->app->make(Factory::class),
+                    $config, $name, fn () => $this->app->make(self::HTTP),
                 ));
             }
         });

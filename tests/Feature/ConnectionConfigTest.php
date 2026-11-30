@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use SQLiteHub\Laravel\Hrana\HranaClient;
 use SQLiteHub\Laravel\Hrana\HranaPdo;
 use SQLiteHub\Laravel\SQLiteHubConnection;
+use SQLiteHub\Laravel\SQLiteHubServiceProvider;
 use SQLiteHub\Laravel\Tests\TestCase;
 
 class ConnectionConfigTest extends TestCase
@@ -143,7 +144,7 @@ class ConnectionConfigTest extends TestCase
     public function test_timeouts_are_passed_to_the_http_client(): void
     {
         $options = null;
-        Http::fake(function ($request, $o) use (&$options) {
+        $this->app->make(SQLiteHubServiceProvider::HTTP)->fake(function ($request, $o) use (&$options) {
             $options = $o;
 
             return ($this->server)($request);
