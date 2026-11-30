@@ -1,6 +1,6 @@
 {
     "name": "greymore/laravel-sqlitehub",
-    "description": "Laravel database driver for SQLiteHub (libSQL/sqld) over HTTPS, in pure PHP: no FFI or native extensions.",
+    "description": "Laravel database driver for SQLiteHub (libSQL/sqld) over HTTPS, in pure PHP: no FFI or native extensions. Includes vector search.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -10,6 +10,9 @@
         "sqld",
         "hrana",
         "sqlitehub",
+        "vector",
+        "vector-search",
+        "embeddings",
         "database"
     ],
     "homepage": "https://sqlitehub.in",
