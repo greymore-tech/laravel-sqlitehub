@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (30 Nov 2026)
+
+- Package description and keywords mention vector search, so it shows up in Packagist searches for it. No code changes.
+
 ## 0.3.0 (30 Nov 2026)
 
 - Vector search on libSQL's native vectors. Laravel's `$table->vector('embedding', 1536)`, `$table->vectorIndex()`, `dropVectorIndex()`, `whereVectorSimilarTo()`, `whereVectorDistanceLessThan()`, `selectVectorDistance()` and `orderByVectorDistance()` now work on SQLiteHub connections (cosine distance).
