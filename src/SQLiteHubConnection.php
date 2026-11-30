@@ -9,7 +9,9 @@ use Illuminate\Http\Client\Factory;
 use LogicException;
 use SQLiteHub\Laravel\Hrana\HranaClient;
 use SQLiteHub\Laravel\Hrana\HranaPdo;
+use SQLiteHub\Laravel\Query\SQLiteHubQueryGrammar;
 use SQLiteHub\Laravel\Schema\SQLiteHubSchemaBuilder;
+use SQLiteHub\Laravel\Schema\SQLiteHubSchemaGrammar;
 use Throwable;
 
 /**
@@ -77,6 +79,16 @@ class SQLiteHubConnection extends SQLiteConnection
         }
 
         return new SQLiteHubSchemaBuilder($this);
+    }
+
+    protected function getDefaultQueryGrammar()
+    {
+        return new SQLiteHubQueryGrammar($this);
+    }
+
+    protected function getDefaultSchemaGrammar()
+    {
+        return new SQLiteHubSchemaGrammar($this);
     }
 
     /** schema:dump and schema loading need the sqlite3 CLI and a local file. */

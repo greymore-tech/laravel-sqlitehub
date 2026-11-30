@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (30 Nov 2026)
+
+- Vector search on libSQL's native vectors. Laravel's `$table->vector('embedding', 1536)`, `$table->vectorIndex()`, `dropVectorIndex()`, `whereVectorSimilarTo()`, `whereVectorDistanceLessThan()`, `selectVectorDistance()` and `orderByVectorDistance()` now work on SQLiteHub connections (cosine distance).
+- `whereVectorNearest($column, $vector, $limit)`: the nearest rows from the vector index, fast on large tables.
+- `SQLiteHub\Laravel\Casts\AsVector` Eloquent cast and `SQLiteHub\Laravel\Vector`: vectors are stored as 32-bit floats.
+- composer.json requires `illuminate/contracts`, which the cast uses.
+
 ## 0.2.4 (29 Nov 2026)
 
 - `sqlitehub:token --write-env` writes values exactly as returned (a `$1` or `\` in a value is no longer treated as a pattern reference) and refuses a value containing a line break instead of adding a line to `.env`.

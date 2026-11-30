@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
+use SQLiteHub\Laravel\Casts\AsVector;
 use SQLiteHub\Laravel\SQLiteHubServiceProvider;
 
 /**
@@ -194,6 +195,46 @@ class RealSqldTest extends TestCase
         DB::connection('bad')->table('t')->count();
     }
 
+    public function test_vector_search(): void
+    {
+        Schema::create('docs', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->string('lang');
+            $table->vector('embedding', 3);
+            $table->vectorIndex('embedding');
+        });
+        RealDoc::create(['title' => 'east', 'lang' => 'en', 'embedding' => [1, 0, 0]]);
+        RealDoc::create(['title' => 'north', 'lang' => 'en', 'embedding' => [0, 1, 0]]);
+        RealDoc::create(['title' => 'east-ish', 'lang' => 'hi', 'embedding' => collect([0.9, 0.1, 0])]);
+        DB::table('docs')->insert(['title' => 'as text', 'lang' => 'en', 'embedding' => '[0.8,0.2,0]']);
+
+        $this->assertSame('blob', DB::scalar('select typeof(embedding) from docs where title = ?', ['east']), 'stored as float32, not text');
+        $this->assertSame([1.0, 0.0, 0.0], RealDoc::where('title', 'east')->first()->embedding);
+        $this->assertSame([0.8, 0.2, 0.0], array_map(fn ($v) => round($v, 6), RealDoc::where('title', 'as text')->first()->embedding));
+
+        // Laravel's own vector methods (exact: every row is compared).
+        $this->assertSame(['east', 'east-ish', 'as text'], RealDoc::whereVectorSimilarTo('embedding', [1, 0, 0], 0.9)->pluck('title')->all());
+        $closest = RealDoc::select('title')->selectVectorDistance('embedding', [0, 1, 0], 'distance')->orderBy('distance')->first();
+        $this->assertSame('north', $closest->title);
+        $this->assertEqualsWithDelta(0.0, $closest->distance, 1e-6);
+
+        // The index (approximate nearest neighbours), then other filters.
+        $this->assertSame(['east', 'east-ish'], RealDoc::whereVectorNearest('embedding', [1, 0, 0], 2)->pluck('title')->all());
+        $this->assertSame(['east'], RealDoc::whereVectorNearest('embedding', [1, 0, 0], 2)->where('lang', 'en')->pluck('title')->all());
+
+        // The column's dimensions are enforced by the database.
+        try {
+            RealDoc::create(['title' => 'flat', 'lang' => 'en', 'embedding' => [1, 0]]);
+            $this->fail('A vector with the wrong dimensions must be refused');
+        } catch (QueryException $e) {
+            $this->assertStringContainsString('dimensions are different', $e->getMessage());
+        }
+
+        Schema::table('docs', fn (Blueprint $table) => $table->dropVectorIndex('docs_embedding_vectorindex'));
+        $this->assertNotContains('docs_embedding_vectorindex', array_column(Schema::getIndexes('docs'), 'name'));
+    }
+
     private function expectExceptionOnInsertWithoutParent(): void
     {
         try {
@@ -226,4 +267,15 @@ class RealInvoice extends Model
     protected $guarded = [];
 
     protected $casts = ['paid' => 'boolean', 'total' => 'decimal:2'];
+}
+
+class RealDoc extends Model
+{
+    protected $table = 'docs';
+
+    protected $guarded = [];
+
+    public $timestamps = false;
+
+    protected $casts = ['embedding' => AsVector::class];
 }

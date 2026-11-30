@@ -4,6 +4,7 @@ namespace SQLiteHub\Laravel\Hrana;
 
 use InvalidArgumentException;
 use PDO;
+use SQLiteHub\Laravel\Vector;
 use Stringable;
 
 /**
@@ -23,6 +24,7 @@ final class Values
 
         return match (true) {
             $value === null => ['type' => 'null'],
+            $value instanceof Vector => ['type' => 'blob', 'base64' => base64_encode($value->toBinary())],
             is_bool($value) => ['type' => 'integer', 'value' => $value ? '1' : '0'],
             is_int($value) => ['type' => 'integer', 'value' => (string) $value],
             is_float($value) => ['type' => 'float', 'value' => $value],

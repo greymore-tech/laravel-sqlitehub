@@ -3,14 +3,16 @@
 namespace SQLiteHub\Laravel;
 
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\ServiceProvider;
 use SQLiteHub\Laravel\Platform\Platform;
+use SQLiteHub\Laravel\Query\NearestVectors;
 
 /**
  * Registers the "sqlitehub" database driver (and "libsql", the driver
  * Laravel derives from a 'url' => 'libsql://…' config), the platform API
- * client and the sqlitehub:* artisan commands.
+ * client, the sqlitehub:* artisan commands and whereVectorNearest().
  */
 class SQLiteHubServiceProvider extends ServiceProvider
 {
@@ -27,6 +29,8 @@ class SQLiteHubServiceProvider extends ServiceProvider
         $this->app->bind(Platform::class, fn ($app) => new Platform(
             $app->make(Factory::class), rtrim((string) config('sqlitehub.api_url'), '/'), config('sqlitehub.api_key'),
         ));
+
+        Builder::macro('whereVectorNearest', NearestVectors::macro());
 
         $this->callAfterResolving('db', function (DatabaseManager $db) {
             foreach (self::DRIVERS as $driver) {

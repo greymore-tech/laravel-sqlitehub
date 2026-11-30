@@ -30,6 +30,7 @@
         "ext-pdo": "*",
         "guzzlehttp/guzzle": "^7.8",
         "illuminate/console": "^12.0|^13.0",
+        "illuminate/contracts": "^12.0|^13.0",
         "illuminate/database": "^12.0|^13.0",
         "illuminate/filesystem": "^12.0|^13.0",
         "illuminate/http": "^12.0|^13.0",

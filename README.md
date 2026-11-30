@@ -73,6 +73,38 @@ Schema::create('orders', function (Blueprint $table) {
 
 Several connections (one per database) are just several entries in `connections` with their own URL and token.
 
+### Vector search
+
+SQLiteHub databases have vectors built in (libSQL's `F32_BLOB` columns and vector indexes), so embeddings live next to the rows they describe: no separate vector database. Laravel's own vector methods work (Laravel 13, and Laravel 12 releases that have them):
+
+```php
+Schema::create('articles', function (Blueprint $table) {
+    $table->id();
+    $table->text('body');
+    $table->vector('embedding', 1536);   // the dimensions are required
+    $table->vectorIndex('embedding');    // a libSQL vector index
+});
+
+class Article extends Model
+{
+    protected $casts = ['embedding' => \SQLiteHub\Laravel\Casts\AsVector::class];
+}
+
+Article::create(['body' => $text, 'embedding' => $embedding]);   // an array of floats
+
+// Exact: compares every row (fine up to tens of thousands of rows)
+Article::whereVectorSimilarTo('embedding', $query, minSimilarity: 0.7)->limit(10)->get();
+Article::selectVectorDistance('embedding', $query, 'distance')->orderBy('distance')->limit(5)->get();
+
+// Fast on large tables: the 10 nearest rows from the vector index, closest first
+Article::whereVectorNearest('embedding', $query, 10)->get();
+```
+
+- Distances are cosine distances (0 = same direction, as with pgvector's `<=>`).
+- `AsVector` stores the vector as 32-bit floats (4 bytes a number) and reads it back as a list of floats. Without the cast, a JSON string such as `'[0.1,0.2]'` works too but takes more space.
+- `whereVectorNearest($column, $vector, $limit = 10, $index = null)` uses the index named as `vectorIndex()` names it. It is approximate, and other `where` clauses filter its results afterwards, so ask for more rows than you need when you also filter.
+- A vector with the wrong number of dimensions is refused by the database.
+
 ### Transactions
 
 ```php
