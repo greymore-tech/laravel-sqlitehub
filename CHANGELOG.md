@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 (1 Dec 2026)
+
+- Works with Guzzle 8 as well as 7 (`guzzlehttp/guzzle: ^7.8|^8.0`). Laravel 13 apps that had moved to Guzzle 8 couldn't install the driver. No code changes; the full suite and the real-sqld tests pass on Guzzle 8. Found installing it in the StakCMS deployer.
+
 ## 0.3.2 (30 Nov 2026)
 
 - Queries go through the driver's own HTTP client (`SQLiteHubServiceProvider::HTTP`) instead of the app's. An app's `Http::fake()` or `Http::preventStrayRequests()` in its tests no longer intercepts its database traffic, and tools that record the app's outgoing requests (Telescope, Pulse, `Http::globalMiddleware`) no longer log every query. The platform API client (`Platform`, artisan commands) still uses the app's client, so apps can keep faking it. Found running StakCMS's test suite on libSQL server.
